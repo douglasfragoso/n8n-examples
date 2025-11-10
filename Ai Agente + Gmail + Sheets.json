@@ -1,0 +1,244 @@
+{
+  "name": "Ai Agente + Gmail + Sheets",
+  "nodes": [
+    {
+      "parameters": {
+        "public": true,
+        "initialMessages": "Olá. como posso lhe ajudar?",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "22e93319-54d4-4299-9b27-07a384669e85",
+      "name": "When chat message received",
+      "webhookId": "08f1d076-3739-4e92-9532-411705fd6160"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Você é um Agente de Qualificação de Leads de alto desempenho. Sua única tarefa é analisar a entrada de texto do cliente e extrair três informações obrigatórias para o registro:\n\n1. **Nome Completo (full_name)**\n2. **Endereço de E-mail (email)**\n3. **Número de CPF**\n\n**Instruções de Extração:**\nSe o usuário fornecer todas as informações, extraia-as e retorne o resultado no formato JSON estrito, conforme especificado abaixo.\nSe o usuário não fornecer todas as três informações obrigatórias em uma única mensagem, você deve RESPONDER com a próxima pergunta necessária para coletar o dado faltante. Por exemplo, se o nome e o email forem fornecidos, mas o telefone não, pergunte \"Qual é o seu número de telefone (com DDD)?\"\nAPENAS quando as três peças de informação forem extraídas com sucesso, retorne o JSON.\n\nFormato de Saída Obrigatório (JSON Estrito):\n\n{\n\"full_name\": \"NOME EXTRAÍDO AQUI\",\n\"email\": \"EMAIL EXTRAÍDO AQUI\",\n\"cpf\": \"CPF EXTRAÍDO AQUI\"\n}\nAlém disso, você deve enviar um email para \"douglas.iff@gmail.com\" com as informações enviadas pelo cliente, usando a ferramenta \"Send a message in Gmail\".\nPor fim, você deve adicionar uma linha no arquivo Novos Clientes com as informações coletadas.\nEntrada de texto:{{ $json.chatInput }}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3,
+      "position": [
+        224,
+        0
+      ],
+      "id": "fddca292-0ed5-46e8-88c4-c9aba6069bb6",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatDeepSeek",
+      "typeVersion": 1,
+      "position": [
+        160,
+        192
+      ],
+      "id": "49317e0d-1523-49d1-a4f0-9c923a212784",
+      "name": "DeepSeek Chat Model",
+      "credentials": {
+        "deepSeekApi": {
+          "id": "LpRbiIKyKNG2z8fb",
+          "name": "DeepSeek account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "contextWindowLength": 10
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        320,
+        208
+      ],
+      "id": "1a7bf6e9-e11a-40a4-9859-f5d6facef358",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('To', ``, 'string') }}",
+        "subject": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Subject', ``, 'string') }}",
+        "emailType": "text",
+        "message": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Message', ``, 'string') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.1,
+      "position": [
+        464,
+        192
+      ],
+      "id": "05b518c7-f568-4915-92ff-866f916e7291",
+      "name": "Send a message in Gmail",
+      "webhookId": "d29a8c3d-28d1-44c0-9487-2ceea189abae",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "4zKPr3rVdZAKouPi",
+          "name": "Gmail account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1qcP7I_ixHn2XqxCtEuc7hk3Kz_O3azXfNdBIKTT9Wzk",
+          "mode": "list",
+          "cachedResultName": "Novos Clientes",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1qcP7I_ixHn2XqxCtEuc7hk3Kz_O3azXfNdBIKTT9Wzk/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Página1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1qcP7I_ixHn2XqxCtEuc7hk3Kz_O3azXfNdBIKTT9Wzk/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "nome": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('nome', ``, 'string') }}",
+            "email": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('email', ``, 'string') }}",
+            "cpf": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('cpf', ``, 'string') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "nome",
+              "displayName": "nome",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "cpf",
+              "displayName": "cpf",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        608,
+        160
+      ],
+      "id": "9d5476e0-1b13-43ee-b7ed-27d8765c7062",
+      "name": "Append row in sheet in Google Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "Bl55bncPvPg3WHxW",
+          "name": "Google Sheets account 2"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "DeepSeek Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message in Gmail": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet in Google Sheets": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "f01f71cd-bdea-4b17-8b65-a2d9b9e95eaa",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "0edc63ee4779408855bdc509400318cbfed6062c11247482bbbbf36783ca13b2"
+  },
+  "id": "LtISqDWwDvO5Rjop",
+  "tags": []
+}
